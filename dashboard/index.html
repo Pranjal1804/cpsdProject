@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EdgeTremor | Clinical Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Background Elements -->
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="grid-overlay"></div>
+
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon"><i class="ri-pulse-line"></i></div>
+                <h2>EdgeTremor</h2>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active"><i class="ri-dashboard-line"></i> Dashboard</a>
+                <a href="#" class="nav-item"><i class="ri-user-line"></i> Patient Profile</a>
+                <a href="#" class="nav-item"><i class="ri-history-line"></i> Session Logs</a>
+                <a href="#" class="nav-item"><i class="ri-settings-4-line"></i> Settings</a>
+            </nav>
+
+            <div class="device-box">
+                <div class="device-status">
+                    <div class="status-dot" id="bt-dot"></div>
+                    <span id="bt-text">Disconnected</span>
+                </div>
+                <div class="device-info">ESP32-S3 Ankle IMU</div>
+                <div class="pb-bar">
+                    <div class="pb-fill" id="battery-fill" style="width: 0%;"></div>
+                </div>
+                <button id="connectBtn" class="connect-btn">
+                    <span class="btn-text">Connect Device</span>
+                    <i class="ri-bluetooth-connect-line"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-titles">
+                    <h1>Real-Time Monitoring</h1>
+                    <p>Live kinematic data stream from Edge AI device.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="date-chip"><i class="ri-calendar-line"></i> <span id="current-date"></span></div>
+                    <div class="profile-pic">P</div>
+                </div>
+            </header>
+
+            <!-- 4 Top KPI Cards -->
+            <div class="kpi-grid">
+                <!-- Status Card -->
+                <div class="glass-panel kpi-card" id="state-card">
+                    <div class="kpi-icon"><i class="ri-walk-line"></i></div>
+                    <div class="kpi-data">
+                        <p class="kpi-label">Current State</p>
+                        <h3 class="kpi-value" id="current-state">Normal</h3>
+                    </div>
+                    <div class="state-ripple" id="state-ripple"></div>
+                </div>
+
+                <!-- Tremor Band Power -->
+                <div class="glass-panel kpi-card">
+                    <div class="kpi-icon"><i class="ri-bar-chart-2-line"></i></div>
+                    <div class="kpi-data">
+                        <p class="kpi-label">Tremor Power (4-8Hz)</p>
+                        <h3 class="kpi-value"><span id="tremor-val">0.0</span> <span class="unit">Hz</span></h3>
+                    </div>
+                </div>
+
+                <!-- Gait Speed / Variance -->
+                <div class="glass-panel kpi-card">
+                    <div class="kpi-icon"><i class="ri-node-tree"></i></div>
+                    <div class="kpi-data">
+                        <p class="kpi-label">ZCR (Leg Activity)</p>
+                        <h3 class="kpi-value"><span id="zcr-val">0.0</span> <span class="unit">cross/s</span></h3>
+                    </div>
+                </div>
+
+                <!-- Freeze Counter -->
+                <div class="glass-panel kpi-card">
+                    <div class="kpi-icon alert-icon"><i class="ri-error-warning-line"></i></div>
+                    <div class="kpi-data">
+                        <p class="kpi-label">Total FOG Episodes</p>
+                        <h3 class="kpi-value" id="fog-count">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Central Content Grid -->
+            <div class="content-grid">
+                <!-- Main Chart -->
+                <div class="glass-panel chart-panel">
+                    <div class="panel-header">
+                        <h3><i class="ri-funds-line"></i> Instantaneous Acceleration (3-Axis)</h3>
+                        <div class="chart-legend">
+                            <span class="legend-item x-axis">X</span>
+                            <span class="legend-item y-axis">Y</span>
+                            <span class="legend-item z-axis">Z</span>
+                        </div>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <canvas id="accelChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Event Feed & Secondary Model -->
+                <div class="side-panels">
+                    <!-- ML Confidence -->
+                    <div class="glass-panel gauge-panel">
+                        <div class="panel-header">
+                            <h3><i class="ri-brain-line"></i> ML Fog Probability</h3>
+                        </div>
+                        <div class="gauge-container">
+                            <svg class="circular-chart" viewBox="0 0 36 36">
+                                <path class="circle-bg"
+                                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                <path class="circle" id="prob-circle" stroke-dasharray="0, 100"
+                                    d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                <text x="18" y="20.5" class="percentage" id="prob-text">0%</text>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Event Log -->
+                    <div class="glass-panel events-panel">
+                        <div class="panel-header">
+                            <h3><i class="ri-list-check-2"></i> Inference Log</h3>
+                        </div>
+                        <div class="event-feed" id="event-feed">
+                            <div class="event-item system">
+                                <div class="event-time">--:--:--</div>
+                                <div class="event-msg">Awaiting Connection...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
